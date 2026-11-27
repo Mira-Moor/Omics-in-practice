@@ -1,0 +1,8 @@
+# Example samples file for paper "Genome-wide identification of Drosophila dorso-ventral enhancers
+# by differential histone acetylation analysis". For help with filling out this file:
+# https://vanheeringen-lab.github.io/seq2science/content/workflows/chip_seq.html#filling-out-the-samples-tsv
+# Make sure that you use tab as a delimiter
+sample	assembly	biological_replicates	descriptive_name	control
+K562_H3K27ac	GRCh38	K562_H3K27ac	K562_H3K27ac	
+K562_H3K27me3	GRCh38	K562_H3K27me3	K562_H3K27me3	
+K562_H3K4me3	GRCh38	K562_H3K4me3	K562_H3K4me3	

@@ -1,0 +1,27 @@
+# Module 3 — Methods and analytical decisions
+
+## ChIP-seq processing
+
+The histone ChIP-seq workflow used seq2science with fastp trimming, BWA-MEM alignment to GRCh38, primary alignment selection, MAPQ >= 30, blacklist removal and duplicate removal. Biological replicates were configured to be kept separate; technical replicates were configured to be merged. The sample sheet has one listed sample per mark, not a replicated histone design. MACS2 2.2.7.1 was used in BAM (not paired-end) mode with narrow peak calling, q-value cutoff 0.05, model bandwidth 300, regional lambda 10 kb, and buffer size 10000. BedGraph generation was enabled. Effective genome size was calculated separately for the original calls by the pipeline; see original peak headers locally. No matched input control was supplied to MACS2. These are exploratory course analyses, not a controlled differential ChIP-seq experiment.
+
+The existing integration uses H3K27ac and H3K4me3. H3K27me3 is a broad mark and narrow peak calling may inadequately represent its domains; its current peak set was judged unsuitable for downstream quantitative promoter comparison after local QC review. This exclusion is provisional pending course-supervisor feedback. It is not evidence that H3K27me3 is biologically absent. The original pipeline configuration and sample sheet retain all three marks. No new peak-calling run is included or claimed.
+
+## UBTF and promoter definition
+
+The UBTF reference is ENCODE ENCFF957YRA (experiment ENCSR000EFW, human K562, GRCh38, conservative IDR-thresholded peaks from two biological replicates, IDR cutoff 0.05). The header-free course copy matched the ENCODE published content checksum. The public peak set has modest FRiP; reproducibility filtering does not guarantee complete detection of occupancy. UBTF and histone data are separate assays with different processing and experimental provenance; their signal values are not directly calibrated to each other.
+
+Promoters are generated from the course-provided GENCODE v50 TSS BED by extending the TSS interval 2 kb on each side, clipping negative starts at zero. Multiple TSS intervals per gene are retained. BEDTools intersect (`-wa -wb`) records every promoter–peak overlap, including overlapping promoters. The gene symbol is promoter column 4 and peak signalValue is narrowPeak column 7 (combined column 11). The maximum signal among overlapping peaks across promoters is assigned per gene for each mark. This avoids summing duplicate overlaps but can favour genes with more TSSs or more opportunity to overlap peaks; it is not a measure of total occupancy or integrated signal.
+
+## RNA expression and identifier matching
+
+Reference RNA expression is the mean TPM across three provided K562 poly(A) RNA-seq columns. It is not the Module 2 drug time course. GENCODE v50 gene entries supply the Ensembl stable ID to gene-symbol mapping. Ensembl version suffixes are removed; duplicate mapping pairs are removed, and symbols associated with multiple stable IDs are excluded. The RNA and map are inner-joined with one-to-one validation; per-mark scores are left-joined with one-to-one validation. Missing scores are set to zero (no overlapping called peak detected, not proven absence of binding or modification). The complete integrated table is generated, and mean TPM >= 1 defines the expressed-gene analysis subset. This filter conditions inference on expressed genes and does not address regulation of silent genes. The provenance and condition of the provided RNA table beyond its course label remain to be confirmed.
+
+## Statistical analysis
+
+Spearman correlation is calculated between the original promoter scores and mean TPM. The script reports nominal two-sided p-values for three mark–expression comparisons; no multiple-testing adjustment was implemented. Treat these tests as exploratory, not a genome-wide set of independent causal tests. Ties from zeros and shared genomic regions can affect interpretation.
+
+The original multiple linear regression models log2(mean TPM + 1) as the outcome and raw UBTF, H3K27ac and H3K4me3 peak signals as predictors with an intercept, using OLS and conventional standard errors. The existing sensitivity analysis fits four models with HC3 heteroskedasticity-robust standard errors: histones alone, histones plus UBTF detection (signal > 0), histones plus UBTF signal, and histones plus both UBTF terms. It reports changes in in-sample R-squared and full-model UBTF coefficients. These changes do not demonstrate predictive performance on new genes. HC3 does not resolve nonlinearity, collinearity, dependence between genes, omitted covariates or measurement error. Formal regression diagnostics and alternative transformations have not been established here; use regression as descriptive/exploratory supporting evidence rather than definitive independent effects. No additional statistical modelling is introduced in the publication copy.
+
+## Interpretation and limitations
+
+Associations between reference UBTF occupancy, histone marks and expression are compatible with hypotheses about a UBTF-associated gene programme, but do not establish direct regulation or drug-dependent changes in UBTF binding. A zero score represents non-detection with the supplied peak set. Limited depth, absent matched input controls, and assay-specific peak calling restrict inference. Final biological findings, QC measurements and figures are retained privately for the manuscript; this file records methods and limitations only.
