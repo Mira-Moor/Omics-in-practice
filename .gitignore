@@ -1,0 +1,11 @@
+# Local experimental inputs and generated outputs
+**/data/
+**/results/
+**/figures/
+**/revision_review/
+**/private_enrichment.R
+*.rds
+*.RData
+.Rhistory
+.Rproj.user/
+.DS_Store
